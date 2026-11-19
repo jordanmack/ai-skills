@@ -76,7 +76,7 @@ This skill is a thin wrapper: load the generic **`gh-fix-issues`** skill (by nam
 ### Profile: review panel
 One panel for both second opinions and adversarial reviews (the generic §2B panel uses this same roster from cycle 1 — no separate all-Grok screen):
 
-- **Panel** (three independent runs): **claude** (Claude Opus 5.5 high), **codex** (GPT 6.2 Astra low), and **codex** (GPT 6.2 Sol high). Resolve each name to a concrete `--model` id via `/drive-external-agent`; do not pin versions here.
+- **Panel** (three independent runs): **claude** (Claude Opus 5.5 high), **codex** (GPT 6.2 Astra low), and **codex** (GPT 6.2 Sol high). Resolve each name to a concrete `--model` id via `/drive-external-agent`.
 - **Second opinions** — one independent pass on a question, disposition, or proposed approach: dispatch the panel once.
 - **Adversarial reviews** — whenever the review loop runs at all (non-trivial issues): dispatch the same panel every cycle. MINIMUM two cycles — an empty fix-list on cycle 1 does NOT exit the loop; the earliest clean exit is an empty fix-list on cycle 2 or later. The simple/complex cycle caps (3/5) still apply on top.
 - **Stalled-loop unblocker** — if the loop stalls past three cycles (fix-list not shrinking, or the same findings resurfacing), the driver runs ONE extra cycle with a single reviewer instead of the panel: **claude** (Claude Fable, effort `low`), briefed on the stall (the recurring findings, what was tried) and asked to adjudicate a way forward. Its verdict is the tie-breaker: exit clean if it clears the disputed findings, `blocked` if it upholds a serious one. This round is EXEMPT from the cycle caps and runs at most once per review loop.

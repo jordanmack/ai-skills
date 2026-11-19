@@ -37,4 +37,4 @@ Stop if this checkout is not RedClaw (`docs/github-issues.md` missing).
 - Do not touch live containers matching `redclaw-*` / `redclaw-test-*` or their ports (Postgres `55550`, Qdrant gRPC `55551`, and their web ports). Live repro only on an instance the operator names, or a throwaway you stand up and tear down on different ports.
 
 ### Profile: review panel
-- Same roster as `rc-gh-fix-issues` (Profile: review panel, second opinions): **claude** (Claude Opus), **codex** (GPT Astra), **grok** (Grok), each at effort `high`, one independent pass each, in parallel, via `/drive-external-agent` Mode B, scoped read (no writes). Resolve model ids there; do not pin versions here.
+- **claude** (Claude Opus), **codex** (GPT Astra), **grok** (Grok), each at effort `high`, one independent pass each, in parallel, via `/drive-external-agent` Mode B, scoped read (no writes). Resolve model ids there; do not pin versions here.
