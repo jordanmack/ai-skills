@@ -90,45 +90,49 @@ Each CLI realizes the three modes differently. Pick the row for your CLI, the co
 
 ### Models and reasoning effort
 
-Each CLI pins a **primary** (the default pick, chosen for strength against cost) and a **secondary**, so you can name either without a lookup; naming a CLI bare (just "codex"/"grok"/"claude") means **its primary**. Beyond those, the *Other tiers* table lists every remaining model the CLI itself reports, for when the operator asks for one by name. There is no "run all the models" shorthand; to review with several models, list them explicitly as a roster (that's the job of the **adversarial-review** skill, which calls this one per model). Flag form is `--model <id>` for all three (claude also accepts an alias). Model lists drift — reconfirm with `grok models`, `codex debug models` (JSON catalog), or claude's `/model` picker (claude has no headless list command).
+Each CLI pins a **primary** (the default pick, chosen for strength against cost) and a **secondary**, so you can name either without a lookup; naming a CLI bare (just "codex"/"grok"/"claude") means **its primary**. Beyond those, the *Other tiers* table lists every remaining model the CLI itself reports, for when the operator asks for one by name. There is no "run all the models" shorthand; to review with several models, list them explicitly as a roster (that's the job of the **adversarial-review** skill, which calls this one per model). Flag form is `--model <id>` for all three (claude also accepts an alias). A versionless family name (e.g. "GPT Astra", "GPT Sol", "Claude Opus") means the newest model of that family in these tables. Model lists drift — reconfirm with `grok models`, `codex debug models` (JSON catalog), or claude's `/model` picker (claude has no headless list command).
 
 | CLI | Primary | Secondary | Flag form |
 |---|---|---|---|
-| codex | `gpt-6.1-sol` | `gpt-5.6-sol` | `--model <id>` |
-| grok | `grok-4.7` | `grok-4.6`² | `--model <id>` |
+| codex | `gpt-6.2-sol` | `gpt-6.1-sol` | `--model <id>` |
+| grok | `grok-4.7` | `grok-4.6` | `--model <id>` |
 | claude | `opus` (`claude-opus-5-5`) | `sonnet` (`claude-sonnet-5-5`) | `--model <alias\|id>` |
-
-² grok.com no longer lists `grok-4.6` (or `grok-4.5`) for this account, so `--model grok-4.6` works only through a `[model."grok-4.6"]` entry in `~/.grok/config.toml` that points at the local omni proxy (`http://127.0.0.1:18321/v1`), like the third-party entries there. Without that entry grok exits 1 with `unknown model id`.
 
 **Other tiers** — remaining models each CLI reports as available (name explicitly with `--model`; not defaults):
 
 | CLI | Model | Note |
 |---|---|---|
-| codex | `gpt-6-astra` | Frontier model, but **expensive** (like claude `fable`), so kept out of primary/secondary for cost. Reach for it only when `gpt-6.1-sol` falls short; supports `max` and `ultra`. |
+| codex | `gpt-6.2-astra` | Newest frontier model, but **expensive** (like claude `fable`), so kept out of primary/secondary for cost. Reach for it only when `gpt-6.2-sol` falls short; supports `max` and `ultra`. |
+| codex | `gpt-6.1-terra` | Strong at visual understanding and computer use; supports `max` and `ultra`. |
+| codex | `gpt-6-astra` | Previous Astra; expensive; supports `max` and `ultra`. |
 | codex | `gpt-6-luna` | 6 variant; supports up to `max`. |
 | codex | `gpt-6-sol` | Previous-generation 6 workhorse; supports `max` and `ultra`. |
+| codex | `gpt-5.6-sol` | Previous secondary; supports `max` and `ultra`. |
 | codex | `gpt-5.6-terra` | 5.6 frontier variant; supports `max` and `ultra`. |
 | codex | `gpt-5.6-luna` | 5.6 variant; supports up to `max`. |
 | codex | `gpt-5.5` | Legacy; ceiling `xhigh`. |
-| claude | `fable` (`claude-fable-5-1`) | Most capable for hardest/longest tasks, but **most expensive** — kept out of primary/secondary for cost. Reach for it only when opus/sonnet fall short. |
+| grok | `grok-4.7-build-fast` | Faster 4.7 variant. |
+| grok | `grok-4.5` | Older generation. |
+| claude | `fable` (`claude-fable-5-2`) | Most capable for hardest/longest tasks, but **most expensive** — kept out of primary/secondary for cost. Reach for it only when opus/sonnet fall short. |
+| claude | `claude-fable-5-1` | Previous Fable (no alias; `fable` now resolves to 5-2). |
 | claude | `claude-sonnet-5` | Previous secondary (no alias; `sonnet` now resolves to 5.5). |
-| claude | `haiku` (`claude-haiku-4-5-20251001`) | Fastest, for quick answers. |
+| claude | `haiku` (`claude-haiku-5-5`) | Fastest, for quick answers. |
 
 **Reasoning-effort policy:** every external agent run must pass an explicit effort flag. If the operator specified a thinking / reasoning-effort level for this run, use that exact level **only when the selected model supports it** — if not, fail the run (non-zero exit / report to operator); do not silently clamp or downgrade. Otherwise use the model's default level from the ladder below. Defaults are set per model so they can diverge over time; as of today every effort-capable model defaults to `high`. Never rely on CLI defaults or user config. This skill is the enforcement point for external spawns, including calls from **autonomous** and **adversarial-review**; caller-provided run context that explicitly names an effort level takes precedence over the per-model default. The exact flag and its full ladder per CLI (so you never look it up):
 
 | CLI | Effort flag | Levels available (low → high) | Default (today) | Ceiling (by model) |
 |---|---|---|---|---|
-| codex | `-c 'model_reasoning_effort="<level>"'` | **6-astra / 6.1-sol / 6-sol / 5.6-sol / 5.6-terra:** `low, medium, high, xhigh, max, ultra` · **6-luna / 5.6-luna:** `low, medium, high, xhigh, max` · **5.5:** `low, medium, high, xhigh` | **`high`** | `ultra` on `gpt-6-astra`/`gpt-6.1-sol`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`; `max` on `gpt-6-luna`/`gpt-5.6-luna`; `xhigh` on `gpt-5.5` |
+| codex | `-c 'model_reasoning_effort="<level>"'` | **6.2-sol / 6.2-astra / 6.1-sol / 6.1-terra / 6-astra / 6-sol / 5.6-sol / 5.6-terra:** `low, medium, high, xhigh, max, ultra` · **6-luna / 5.6-luna:** `low, medium, high, xhigh, max` · **5.5:** `low, medium, high, xhigh` | **`high`** | `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`; `max` on `gpt-6-luna`/`gpt-5.6-luna`; `xhigh` on `gpt-5.5` |
 | grok | `--effort <level>` | `low, medium, high, xhigh` | **`high`** | `xhigh` |
 | claude | `--effort <level>` | `low, medium, high, xhigh, max` | **`high`** | `max` |
 
-Note: grok 1.0.13 dropped `grok-composer-2.5-fast`; `grok models` now also lists third-party ids from `~/.grok/config.toml` (`claude-opus-5`, `claude-sonnet-5-5`, `claude-fable-5-1`, `gpt-astra`, `gpt-6-1-sol`, `gpt-6-sol`, `gpt-6-luna`, `gpt-sol`, `gpt-terra`, `gpt-luna`, `gpt-5-5`, `deepseek-v4-*`, `kimi-k3`, `gemini-3-8-flash`, `grok-4.6-share-ai`). Name one only when the operator asks, since it defeats the cross-model-family purpose of a grok run. ⚠️ grok's configured default is `claude-opus-5`, so a grok run without `--model` silently runs Claude. Always pin `--model`.
+Note: `grok models` also lists third-party ids (Claude, GPT, and others) configured in `~/.grok/config.toml`; run it for the current list. Name one only when the operator asks, since it defeats the cross-model-family purpose of a grok run. ⚠️ grok's configured default is a Claude model (`grok models` marks it), so a grok run without `--model` silently runs Claude. Always pin `--model`.
 
 ⚠️ **grok free-plan limits:** this grok.com account is on the free plan. Both the CLI (`You've reached your free Grok Build usage limit`, exit 1) and the proxy (`429 … subscription:free-usage-exhausted`) can refuse runs; the limit is counted per model over a rolling 24 hours. Treat it as a failed run (retry later or use another CLI), not as a bad model name.
 
 ### Attaching images / files (vision)
 
-All three CLIs are agentic and have a file-reading tool, and their pinned models are expected to be vision-capable (same families as prior pins: grok-4.7, gpt-6.1-sol, claude) — so the **universal, simplest way to feed an image (screenshot, mockup, diagram) is to drop the file on disk and name its path in the prompt**: *"Open and look at `/tmp/shot.png`, then …"*. The agent calls its own read tool to load and actually see the pixels. No base64, no special flag. This works in any mode that allows reading that path (Mode B, or Mode C; for Mode A the no-explore preamble forbids file reads — use the inline form below instead). Point it at several paths to review multiple images at once.
+All three CLIs are agentic and have a file-reading tool, and their pinned models are expected to be vision-capable (same families as prior pins: grok-4.7, gpt-6.2-sol, claude) — so the **universal, simplest way to feed an image (screenshot, mockup, diagram) is to drop the file on disk and name its path in the prompt**: *"Open and look at `/tmp/shot.png`, then …"*. The agent calls its own read tool to load and actually see the pixels. No base64, no special flag. This works in any mode that allows reading that path (Mode B, or Mode C; for Mode A the no-explore preamble forbids file reads — use the inline form below instead). Point it at several paths to review multiple images at once.
 
 ```bash
 # Pattern verified on the former grok composer model; reasoning models (grok-4.7) expected to match — generalizes to codex/claude (both read files natively).
@@ -166,7 +170,7 @@ codex exec … - < "$PROMPT_FILE"               # file redirect into the - senti
 MCP_OFF=(); for s in $(sed -n 's/^\[mcp_servers\.\([A-Za-z0-9_-]*\)\]$/\1/p' ~/.codex/config.toml); do
   MCP_OFF+=(-c "mcp_servers.$s.enabled=false"); done   # one disable flag per configured MCP server
 printf '%s' "$PROMPT" | codex exec \
-  --model gpt-6.1-sol \
+  --model gpt-6.2-sol \
   -c 'model_reasoning_effort="high"' \
   "${MCP_OFF[@]}" \
   --sandbox read-only \
@@ -184,8 +188,8 @@ printf '%s' "$PROMPT" | codex exec \
 # Mode C: swap --sandbox workspace-write; drop --skip-git-repo-check if operating in a repo; prompt defines the job.
 ```
 
-- **Model**: default `--model gpt-6.1-sol`; secondary `--model gpt-5.6-sol`. `gpt-6-astra` is stronger but expensive, so use it only on request. Always pin — defaults drift.
-- **Thinking**: default to `high` (set `-c 'model_reasoning_effort="high"'`); every codex model supports it. If the operator or calling skill explicitly named a level, use it only when the selected model accepts it (ceilings: `ultra` on `gpt-6-astra`/`gpt-6.1-sol`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`, `max` on `gpt-6-luna`/`gpt-5.6-luna`, `xhigh` on `gpt-5.5`); otherwise fail and report. Never omit the setting.
+- **Model**: default `--model gpt-6.2-sol`; secondary `--model gpt-6.1-sol`. `gpt-6.2-astra` is stronger but expensive, so use it only on request. Always pin — defaults drift.
+- **Thinking**: default to `high` (set `-c 'model_reasoning_effort="high"'`); every codex model supports it. If the operator or calling skill explicitly named a level, use it only when the selected model accepts it (ceilings: `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`, `max` on `gpt-6-luna`/`gpt-5.6-luna`, `xhigh` on `gpt-5.5`); otherwise fail and report. Never omit the setting.
 
 ### grok (xAI)
 
@@ -229,7 +233,7 @@ printf '%s' "$PROMPT" | GROK_CLAUDE_AGENTS_ENABLED=0 GROK_CLAUDE_HOOKS_ENABLED=0
 # Then Read /tmp/grok-out-$$.md
 ```
 
-- **Model**: primary `--model grok-4.7` (strongest); secondary `--model grok-4.6` (via the proxy entry, see note ² under *Models and reasoning effort*; ran at `--effort high`, verified). Confirm the current set with `grok models`.
+- **Model**: primary `--model grok-4.7` (strongest); secondary `--model grok-4.6` (ran at `--effort high`, verified). Confirm the current set with `grok models`.
 - **Thinking**: grok supports `low`, `medium`, `high`, and `xhigh` via `--effort`. Default to `--effort high` (verified to run on `grok-4.6`; grok 1.0.41 accepts the same levels for `grok-4.7`). Ceiling is `xhigh`. If the operator or calling skill explicitly named `low`, `medium`, `high`, or `xhigh` for this run, use that value instead. Never omit `--effort` on effort-capable models. For reasoning-hard work, prefer codex or claude regardless.
 - **Subagents**: the Mode A example passes `--no-subagents` to stop fan-out. For **Mode C**, add it too unless you specifically want grok spawning subagents — they widen blast radius beyond what the prompt scopes.
 
