@@ -34,7 +34,7 @@ Four fields. Each is **found or defaulted, never guessed**. A wrapper may set an
 | **Profile: issue policy** | `docs/github-issues.md`; a path named by `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md`; `.github/CONTRIBUTING.md`; `.github/ISSUE_TEMPLATE/`; `gh label list` | No policy doc. Labels are the repo's existing labels only. Gate per the approval-gate rule below. |
 | **Profile: understanding** | `docs/ARCHITECTURE.md`; docs named by `CLAUDE.md` / `AGENTS.md`; `README*`; `docs/` | None. Rely on code reading; treat design questions as open. |
 | **Profile: isolation** | `compose*.y*ml` / `docker-compose*.y*ml`; `Dockerfile*`; `.env*` ports; running containers whose name contains the repo folder name | None known. Still treat any running service that looks like this project as live: do not touch it. |
-| **Profile: review panel** | Wrapper only | The `gh-fix-issues` default panel: **claude** (Claude Opus), **codex** (GPT Astra), **grok** (Grok), each at effort `high`, via `/drive-external-agent` Mode B, scoped read (no writes) |
+| **Profile: review panel** | Wrapper only | The `gh-fix-issues` default panel: **claude** (Claude Opus, effort `high`), **codex** (GPT Astra, effort `low`), **grok** (Grok, effort `high`), via `/drive-external-agent` Mode B, scoped read (no writes) |
 
 **Operator permission.** Run `gh repo view --json viewerPermission` once. Record `write+` when the result is `WRITE`, `MAINTAIN`, or `ADMIN`; otherwise `read-only`. Without `write+`, this session cannot authorize work: never apply `approved`; file on the parking path (without a gate: type labels plus a parked note in the body) and say why.
 
