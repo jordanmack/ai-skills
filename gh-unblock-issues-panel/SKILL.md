@@ -18,12 +18,12 @@ Run a review panel on the backlog, apply the verdicts the operator confirms, the
 
 ## 1. Setup
 
-- **Roster is required.** Parse reviewer models from the args. If none, stop and ask for them. Resolve names and the host-model rule per **`adversarial-review`** (The roster). Thinking level: the operator's level, else `high`.
+- **Roster is required.** Parse reviewer models from the args. If none, stop and ask for them. Resolve names and the host-model rule per **`adversarial-review`** (The roster). Thinking level: the operator's level if given; else each reviewer uses its model default per **`drive-external-agent`** (*Reasoning-effort policy*).
 - **Scope:** open issues that are not `approved`, `deferred`, or `in-progress` (same skips as the base), narrowed by any label or number args.
 
 ## 2. Panel
 
-Read `driver.md` (next to this file). For each in-scope issue, start one background driver subagent. Its prompt is the full text of `driver.md` plus the issue number, repo path, roster, and thinking level.
+Read `driver.md` (next to this file). For each in-scope issue, start one background driver subagent. Its prompt is the full text of `driver.md` plus the issue number, repo path, roster, and the operator's thinking level if any.
 
 At most **5 drivers** run at the same time. When one finishes, start the next until all issues are done. There is no cost limit. A driver that fails or returns no verdict gets one retry, then becomes `flagged` with the failure as its reason.
 

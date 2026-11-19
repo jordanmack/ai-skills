@@ -118,13 +118,20 @@ Each CLI pins a **primary** (the default pick, chosen for strength against cost)
 | claude | `claude-sonnet-5` | Previous secondary (no alias; `sonnet` now resolves to 5.5). |
 | claude | `haiku` (`claude-haiku-5-5`) | Fastest, for quick answers. |
 
-**Reasoning-effort policy:** every external agent run must pass an explicit effort flag. If the operator specified a thinking / reasoning-effort level for this run, use that exact level **only when the selected model supports it** — if not, fail the run (non-zero exit / report to operator); do not silently clamp or downgrade. Otherwise use the model's default level from the ladder below. Defaults are set per model so they can diverge over time; as of today every effort-capable model defaults to `high`. Never rely on CLI defaults or user config. This skill is the enforcement point for external spawns, including calls from **autonomous** and **adversarial-review**; caller-provided run context that explicitly names an effort level takes precedence over the per-model default. The exact flag and its full ladder per CLI (so you never look it up):
+**Reasoning-effort policy:** every external agent run must pass an explicit effort flag. Resolve the level in this order; the first match wins:
+
+1. A level the operator named for this model.
+2. A level the operator named for the whole run. It applies to every model, premium ones included.
+3. The level the calling skill's panel lists for this model.
+4. The model's default: **`low` for premium models** (Astra: `gpt-*-astra`; Fable: `fable`/`claude-fable-*`), because they are expensive; **`high` for every other** effort-capable model.
+
+Use the resolved level **only when the selected model supports it** — if not, fail the run (non-zero exit / report to operator); do not silently clamp or downgrade. Reviewers never inherit the calling session's level. Never rely on CLI defaults or user config. This skill is the enforcement point for external spawns, including calls from **autonomous** and **adversarial-review**. The exact flag and its full ladder per CLI (so you never look it up):
 
 | CLI | Effort flag | Levels available (low → high) | Default (today) | Ceiling (by model) |
 |---|---|---|---|---|
-| codex | `-c 'model_reasoning_effort="<level>"'` | **6.2-sol / 6.2-astra / 6.1-sol / 6.1-terra / 6-astra / 6-sol / 5.6-sol / 5.6-terra:** `low, medium, high, xhigh, max, ultra` · **6-luna / 5.6-luna:** `low, medium, high, xhigh, max` · **5.5:** `low, medium, high, xhigh` | **`high`** | `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`; `max` on `gpt-6-luna`/`gpt-5.6-luna`; `xhigh` on `gpt-5.5` |
+| codex | `-c 'model_reasoning_effort="<level>"'` | **6.2-sol / 6.2-astra / 6.1-sol / 6.1-terra / 6-astra / 6-sol / 5.6-sol / 5.6-terra:** `low, medium, high, xhigh, max, ultra` · **6-luna / 5.6-luna:** `low, medium, high, xhigh, max` · **5.5:** `low, medium, high, xhigh` | **`high`**; **`low`** on Astra | `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`; `max` on `gpt-6-luna`/`gpt-5.6-luna`; `xhigh` on `gpt-5.5` |
 | grok | `--effort <level>` | `low, medium, high, xhigh` | **`high`** | `xhigh` |
-| claude | `--effort <level>` | `low, medium, high, xhigh, max` | **`high`** | `max` |
+| claude | `--effort <level>` | `low, medium, high, xhigh, max` | **`high`**; **`low`** on Fable | `max` |
 
 Note: `grok models` also lists third-party ids (Claude, GPT, and others) configured in `~/.grok/config.toml`; run it for the current list. Name one only when the operator asks, since it defeats the cross-model-family purpose of a grok run. ⚠️ grok's configured default is a Claude model (`grok models` marks it), so a grok run without `--model` silently runs Claude. Always pin `--model`.
 
@@ -189,7 +196,7 @@ printf '%s' "$PROMPT" | codex exec \
 ```
 
 - **Model**: default `--model gpt-6.2-sol`; secondary `--model gpt-6.1-sol`. `gpt-6.2-astra` is stronger but expensive, so use it only on request. Always pin — defaults drift.
-- **Thinking**: default to `high` (set `-c 'model_reasoning_effort="high"'`); every codex model supports it. If the operator or calling skill explicitly named a level, use it only when the selected model accepts it (ceilings: `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`, `max` on `gpt-6-luna`/`gpt-5.6-luna`, `xhigh` on `gpt-5.5`); otherwise fail and report. Never omit the setting.
+- **Thinking**: resolve per the *Reasoning-effort policy*; the default is `high` (`-c 'model_reasoning_effort="high"'`), or `low` on Astra models. If the operator or calling skill explicitly named a level, use it only when the selected model accepts it (ceilings: `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`, `max` on `gpt-6-luna`/`gpt-5.6-luna`, `xhigh` on `gpt-5.5`); otherwise fail and report. Never omit the setting.
 
 ### grok (xAI)
 
@@ -284,7 +291,7 @@ printf '%s' "$PROMPT" | GROK_CLAUDE_AGENTS_ENABLED=0 GROK_CLAUDE_HOOKS_ENABLED=0
 ```
 
 - **Model**: default `--model opus` (`claude-opus-5-5`); secondary `--model sonnet` (`claude-sonnet-5-5`). Aliases or full IDs both work.
-- **Thinking**: default to `--effort high` (claude's ceiling is `max`, available on operator override). If the operator or calling skill explicitly named `low`, `medium`, `high`, `xhigh`, or `max` for this run, use that value instead. Never omit the effort flag.
+- **Thinking**: resolve per the *Reasoning-effort policy*; the default is `--effort high`, or `--effort low` on Fable (claude's ceiling is `max`, available on operator override). If the operator or calling skill explicitly named `low`, `medium`, `high`, `xhigh`, or `max` for this run, use that value instead. Never omit the effort flag.
 - **MCP/LSP residue**: `--tools ""` **on its own** still leaves LSP plus any authenticated MCP tools live (verified: Gmail/Drive/Calendar auth tools remained) — which is why the Mode A example above pairs it with `--strict-mcp-config` to drop MCP (LSP still survives). Without `--strict-mcp-config` those MCP tools can reach the network/external data; with it, you're left with LSP only. The no-explore preamble backs up the built-in cut regardless.
 - **Don't trust the agent's self-report of its tools**: with the same flags, claude sometimes claims it has Write/Bash/etc. and sometimes correctly says it doesn't (verified — the actual capability cut holds either way; only the *narration* is unreliable). Gate orchestrator logic on the flags you passed, never on what the spawned agent says it can do.
 - ⚠️ **`--tools` names are not validated** — a typo (`WebFetc`) or unknown name is **silently dropped**, and the run still exits 0 with that tool simply absent (verified). So a Mode B run with a misspelled `WebFetch` quietly loses web access while looking successful. Double-check the tool names; don't infer from a clean exit that all requested tools loaded.
@@ -333,6 +340,6 @@ OUTPUT: [for B: the findings format. for C: what to report back after acting]
 
 ## When NOT to use / reading the response
 
-Skip for trivia, for questions about *this* conversation's state (the spawned process has no memory of it), and for tight iteration loops. Max-effort runs are slow; use a lower tier only when the operator explicitly requested it for this run. The external agent's view is one input — you and the user have final say.
+Skip for trivia, for questions about *this* conversation's state (the spawned process has no memory of it), and for tight iteration loops. High-effort runs are slow; resolve the level per the *Reasoning-effort policy*. The external agent's view is one input — you and the user have final say.
 
 After running, Read the output file and report: (1) the recommendation/result in one sentence, (2) your agree/disagree or assessment, (3) your call. **Synthesize — never paste verbatim.** If you ran more than one CLI, note where they converge and diverge — agreement across model families is strong signal; disagreement is worth surfacing explicitly.

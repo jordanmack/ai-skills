@@ -14,7 +14,7 @@ You judge one GitHub issue. Reviewer models debate it, and you record the verdic
 
 ## 2. Reviewers
 
-Run each reviewer, including Claude models (`claude -p`), as an external CLI per **`drive-external-agent`** (load it by name). Pass the thinking level you were given. For dispatch failures, follow **`adversarial-review`** (Failure handling). Run all reviewers of a round in parallel. Strip attribution when you share positions.
+Run each reviewer, including Claude models (`claude -p`), as an external CLI per **`drive-external-agent`** (load it by name). Pass the operator's thinking level if you were given one; else let `drive-external-agent` use each model's default. For dispatch failures, follow **`adversarial-review`** (Failure handling). Run all reviewers of a round in parallel. Strip attribution when you share positions.
 
 Criteria (round 1 quotes only **Real?**; later rounds quote all):
 
