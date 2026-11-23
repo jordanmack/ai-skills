@@ -49,7 +49,7 @@ This skill is a thin wrapper: load the generic **`gh-fix-issues`** skill (by nam
   - A named issue or group-batch id still must be Ready unless the operator explicitly overrides.
 - **`needs-info`:** blocked handoff (same as generic skill); strip on close.
 - **`known-open`:** parking lot when filing deferred / unapproved follow-up work. Remove when applying `approved`. Do not leave both `known-open` and `approved` on the same issue.
-- **Approval:** trusted write-access body/comment/label per `docs/github-issues.md`. If approval is only in body/comment, normalize by adding `approved` and clearing `known-open` / `deferred`. The `auto-fix` bar (file time, or unblock retrofit) is the only agent path to `approved` without a trusted signal (see Follow-ups).
+- **Approval:** trusted write-access body/comment/label per `docs/github-issues.md`. If approval is only in body/comment, normalize by adding `approved` and clearing `known-open` / `deferred` / `idea`. The `auto-fix` bar (file time, or unblock retrofit) is the only agent path to `approved` without a trusted signal (see Follow-ups).
 - **Follow-ups:** file per the generic skill's follow-up classification (its §2 step 7 and the §2A "Auto-fix bar (default)" block, which owns the authoritative bar text). This repo uses that default bar without override; `docs/github-issues.md` points to it.
 
 ### Profile: code conventions

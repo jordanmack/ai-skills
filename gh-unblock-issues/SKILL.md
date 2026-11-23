@@ -74,7 +74,7 @@ Authorize questions use the §2 table (required brief). If a question can be ans
    gh issue list --state open --limit 1000 --json number,title,labels --jq 'sort_by(.number)[]'
    ```
    (`--limit 1000` covers any realistic backlog; if the returned count equals the limit, note **Scan truncated** under Needs attention in §7.)
-2. **Skip `deferred` and `in-progress` by default.** Any issue carrying `deferred` or `in-progress` is out of the work-list (no ask, no authorize, no batch) unless the operator args explicitly include it (e.g. "include deferred", "include in-progress", or a single-issue pin of that issue). List skipped `in-progress` numbers under **Needs attention → In progress** in §7 (visibility only; do not clear the label).
+2. **Skip `deferred` and `in-progress` by default.** Any issue carrying `deferred` or `in-progress` is out of the work-list (no ask, no authorize, no batch) unless the operator args explicitly include it (e.g. "include deferred", "include in-progress", or a single-issue pin of that issue). An issue carrying `idea` (an unvetted operator brainstorm, when the repo defines that label) stays out even under "include deferred"; only a single-issue pin or an explicit "include ideas" brings it in. List skipped `in-progress` numbers under **Needs attention → In progress** in §7 (visibility only; do not clear the label).
 3. **Read each remaining candidate** - body and ALL comments - in the main session (no subagents). One bulk call fetches the whole backlog with threads:
    ```
    gh issue list --state open --limit 1000 --json number,title,labels,body,comments
@@ -112,7 +112,7 @@ Run **after** §1 classification and **before** §3 info work, only if the appro
 - not still `needs-info` waiting on an open product question,
 - no unresolved hard-blocker / open depends-on.
 
-Also include issues that already carry trusted approval prose in body/comment but lack the label: **normalize** without asking (add `approved`, remove `known-open` and `deferred` if present, short comment).
+Also include issues that already carry trusted approval prose in body/comment but lack the label: **normalize** without asking (add `approved`, remove `known-open`, `deferred`, and `idea` if present, short comment).
 
 **Auto-fix retrofit (before building the table).** When the repo's issue contract defines an auto-fix path (an `auto-fix` label plus a bar, per its issue docs or the default "Auto-fix bar" in the generic `gh-fix-issues` skill — load that skill by name for the bar text), test each pool issue against the bar first. On a pass: add `approved` + `auto-fix`, remove `known-open`, comment the one-line bar reason, and drop the issue from the authorize table — it is pickable now, no ask needed. If unsure the bar holds, keep it in the table. Repos without an auto-fix path skip this step.
 
@@ -138,6 +138,7 @@ gh label create approved --description "Implementation authorized" 2>/dev/null |
 gh issue edit <N> --add-label approved
 gh issue edit <N> --remove-label known-open
 gh issue edit <N> --remove-label deferred
+gh issue edit <N> --remove-label idea
 # comment via mktemp body-file: Authorized for implementation.
 ```
 Gate writes: add `approved` must succeed before claiming pickable; remove parking labels best-effort after. Partial failure → **Handoff incomplete**.

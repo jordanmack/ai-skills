@@ -19,7 +19,7 @@ Run a review panel on the backlog, apply the verdicts the operator confirms, the
 ## 1. Setup
 
 - **Roster is required.** Parse reviewer models from the args. If none, stop and ask for them. Resolve names and the host-model rule per **`adversarial-review`** (The roster). Thinking level: the operator's level if given; else each reviewer uses its model default per **`drive-external-agent`** (*Reasoning-effort policy*).
-- **Scope:** open issues that are not `approved`, `deferred`, or `in-progress` (same skips as the base), narrowed by any label or number args.
+- **Scope:** open issues that are not `approved`, `deferred`, `idea`, or `in-progress` (same skips as the base), narrowed by any label or number args.
 
 ## 2. Panel
 
