@@ -34,7 +34,7 @@ This skill is a thin wrapper: load the generic **`gh-fix-issues`** skill (by nam
 
 ### Profile: worktree setup
 - Web UI work: `cd <worktree>/redclaw-web-ui && bun install` (no `node_modules` otherwise).
-- Rust work: the build needs both gitignored `redclaw-web-ui/dist/` (`redclaw-web` `rust_embed`) and `redclaw-web-ui/dist-plugins/` (several crates `include_str!` its `*/index.html`). Run `(cd redclaw-web-ui && bun install && bun run build)` in the worktree, or, when the branch does not touch the web UI, copy both folders from the main checkout. No other placeholders are needed; never create `redclaw/plugins/*`. See `docs/testing.md` "Fresh Worktree Setup".
+- Rust work: follow the repo's `docs/testing.md` "Fresh Worktree Setup" (the source of truth for the gitignored web build outputs the Rust build needs). To skip the web build when the branch does not touch the web UI, copy every folder that `bun run build` writes (per that section) from the main checkout. Never create `redclaw/plugins/*`.
 - For integration tests that hit the DB, point the fastembed cache at the shared host cache (symlink) if the path is needed.
 
 ### Profile: understanding
