@@ -102,18 +102,20 @@ Each CLI pins a **primary** (the default pick, chosen for strength against cost)
 
 | CLI | Model | Note |
 |---|---|---|
-| codex | `gpt-6.2-astra` | Newest frontier model, but **expensive** (like claude `fable`), so kept out of primary/secondary for cost. Reach for it only when `gpt-6.2-sol` falls short; supports `max` and `ultra`. |
+| codex | `gpt-6.3-astra` | Newest frontier model, but **expensive** (like claude `fable`), so kept out of primary/secondary for cost. Reach for it only when `gpt-6.2-sol` falls short; supports `max`, `ultra`, and `persistent`. |
+| codex | `gpt-6.2-astra` | Previous Astra; expensive; supports `max` and `ultra`. |
 | codex | `gpt-6.1-terra` | Strong at visual understanding and computer use; supports `max` and `ultra`. |
-| codex | `gpt-6-astra` | Previous Astra; expensive; supports `max` and `ultra`. |
+| codex | `gpt-6-astra` | Older Astra; expensive; supports `max` and `ultra`. |
 | codex | `gpt-6-luna` | 6 variant; supports up to `max`. |
 | codex | `gpt-6-sol` | Previous-generation 6 workhorse; supports `max` and `ultra`. |
-| codex | `gpt-5.6-sol` | Previous secondary; supports `max` and `ultra`. |
-| codex | `gpt-5.6-terra` | 5.6 frontier variant; supports `max` and `ultra`. |
+| codex | `gpt-5.6-sol` | Legacy; hidden from codex's model list but still runs; supports `max` and `ultra`. |
+| codex | `gpt-5.6-terra` | Legacy; hidden from codex's model list but still runs; supports `max` and `ultra`. |
 | codex | `gpt-5.6-luna` | 5.6 variant; supports up to `max`. |
-| codex | `gpt-5.5` | Legacy; ceiling `xhigh`. |
 | grok | `grok-4.7-build-fast` | Faster 4.7 variant. |
 | grok | `grok-4.5` | Older generation. |
-| claude | `fable` (`claude-fable-5-2`) | Most capable for hardest/longest tasks, but **most expensive** — kept out of primary/secondary for cost. Reach for it only when opus/sonnet fall short. |
+| claude | `claude-mythos-5-2` | Newest and **most expensive** claude model, so kept out of primary/secondary for cost. No alias; pass the full id. Reach for it only when opus/sonnet/fable fall short. |
+| claude | `claude-mythos-5-1` | Previous Mythos; expensive; no alias. |
+| claude | `fable` (`claude-fable-5-2`) | For hardest/longest tasks, but **expensive** — kept out of primary/secondary for cost. Reach for it only when opus/sonnet fall short. |
 | claude | `claude-fable-5-1` | Previous Fable (no alias; `fable` now resolves to 5-2). |
 | claude | `claude-sonnet-5` | Previous secondary (no alias; `sonnet` now resolves to 5.5). |
 | claude | `haiku` (`claude-haiku-5-5`) | Fastest, for quick answers. |
@@ -123,15 +125,15 @@ Each CLI pins a **primary** (the default pick, chosen for strength against cost)
 1. A level the operator named for this model.
 2. A level the operator named for the whole run. It applies to every model, premium ones included.
 3. The level the calling skill's panel lists for this model.
-4. The model's default: **`low` for premium models** (Astra: `gpt-*-astra`; Fable: `fable`/`claude-fable-*`), because they are expensive; **`high` for every other** effort-capable model.
+4. The model's default: **`low` for premium models** (Astra: `gpt-*-astra`; Fable: `fable`/`claude-fable-*`; Mythos: `claude-mythos-*`), because they are expensive; **`high` for every other** effort-capable model.
 
 Use the resolved level **only when the selected model supports it** — if not, fail the run (non-zero exit / report to operator); do not silently clamp or downgrade. Reviewers never inherit the calling session's level. Never rely on CLI defaults or user config. This skill is the enforcement point for external spawns, including calls from **autonomous** and **adversarial-review**. The exact flag and its full ladder per CLI (so you never look it up):
 
 | CLI | Effort flag | Levels available (low → high) | Default (today) | Ceiling (by model) |
 |---|---|---|---|---|
-| codex | `-c 'model_reasoning_effort="<level>"'` | **6.2-sol / 6.2-astra / 6.1-sol / 6.1-terra / 6-astra / 6-sol / 5.6-sol / 5.6-terra:** `low, medium, high, xhigh, max, ultra` · **6-luna / 5.6-luna:** `low, medium, high, xhigh, max` · **5.5:** `low, medium, high, xhigh` | **`high`**; **`low`** on Astra | `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`; `max` on `gpt-6-luna`/`gpt-5.6-luna`; `xhigh` on `gpt-5.5` |
+| codex | `-c 'model_reasoning_effort="<level>"'` | **6.3-astra:** `low, medium, high, xhigh, max, ultra, persistent` · **6.2-sol / 6.2-astra / 6.1-sol / 6.1-terra / 6-astra / 6-sol / 5.6-sol / 5.6-terra:** `low, medium, high, xhigh, max, ultra` · **6-luna / 5.6-luna:** `low, medium, high, xhigh, max` | **`high`**; **`low`** on Astra | `persistent` on `gpt-6.3-astra`; `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`; `max` on `gpt-6-luna`/`gpt-5.6-luna` |
 | grok | `--effort <level>` | `low, medium, high, xhigh` | **`high`** | `xhigh` |
-| claude | `--effort <level>` | `low, medium, high, xhigh, max` | **`high`**; **`low`** on Fable | `max` |
+| claude | `--effort <level>` | `low, medium, high, xhigh, max` | **`high`**; **`low`** on Fable and Mythos | `max` |
 
 Note: `grok models` also lists third-party ids (Claude, GPT, and others) configured in `~/.grok/config.toml`; run it for the current list. Name one only when the operator asks, since it defeats the cross-model-family purpose of a grok run. ⚠️ grok's configured default is a Claude model (`grok models` marks it), so a grok run without `--model` silently runs Claude. Always pin `--model`.
 
@@ -195,8 +197,8 @@ printf '%s' "$PROMPT" | codex exec \
 # Mode C: swap --sandbox workspace-write; drop --skip-git-repo-check if operating in a repo; prompt defines the job.
 ```
 
-- **Model**: default `--model gpt-6.2-sol`; secondary `--model gpt-6.1-sol`. `gpt-6.2-astra` is stronger but expensive, so use it only on request. Always pin — defaults drift.
-- **Thinking**: resolve per the *Reasoning-effort policy*; the default is `high` (`-c 'model_reasoning_effort="high"'`), or `low` on Astra models. If the operator or calling skill explicitly named a level, use it only when the selected model accepts it (ceilings: `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`, `max` on `gpt-6-luna`/`gpt-5.6-luna`, `xhigh` on `gpt-5.5`); otherwise fail and report. Never omit the setting.
+- **Model**: default `--model gpt-6.2-sol`; secondary `--model gpt-6.1-sol`. `gpt-6.3-astra` is stronger but expensive, so use it only on request. Always pin — defaults drift.
+- **Thinking**: resolve per the *Reasoning-effort policy*; the default is `high` (`-c 'model_reasoning_effort="high"'`), or `low` on Astra models. If the operator or calling skill explicitly named a level, use it only when the selected model accepts it (ceilings: `persistent` on `gpt-6.3-astra`, `ultra` on `gpt-6.2-sol`/`gpt-6.2-astra`/`gpt-6.1-sol`/`gpt-6.1-terra`/`gpt-6-astra`/`gpt-6-sol`/`gpt-5.6-sol`/`gpt-5.6-terra`, `max` on `gpt-6-luna`/`gpt-5.6-luna`); otherwise fail and report. Never omit the setting.
 
 ### grok (xAI)
 
@@ -291,7 +293,7 @@ printf '%s' "$PROMPT" | GROK_CLAUDE_AGENTS_ENABLED=0 GROK_CLAUDE_HOOKS_ENABLED=0
 ```
 
 - **Model**: default `--model opus` (`claude-opus-5-5`); secondary `--model sonnet` (`claude-sonnet-5-5`). Aliases or full IDs both work.
-- **Thinking**: resolve per the *Reasoning-effort policy*; the default is `--effort high`, or `--effort low` on Fable (claude's ceiling is `max`, available on operator override). If the operator or calling skill explicitly named `low`, `medium`, `high`, `xhigh`, or `max` for this run, use that value instead. Never omit the effort flag.
+- **Thinking**: resolve per the *Reasoning-effort policy*; the default is `--effort high`, or `--effort low` on Fable and Mythos (claude's ceiling is `max`, available on operator override). If the operator or calling skill explicitly named `low`, `medium`, `high`, `xhigh`, or `max` for this run, use that value instead. Never omit the effort flag.
 - **MCP/LSP residue**: `--tools ""` **on its own** still leaves LSP plus any authenticated MCP tools live (verified: Gmail/Drive/Calendar auth tools remained) — which is why the Mode A example above pairs it with `--strict-mcp-config` to drop MCP (LSP still survives). Without `--strict-mcp-config` those MCP tools can reach the network/external data; with it, you're left with LSP only. The no-explore preamble backs up the built-in cut regardless.
 - **Don't trust the agent's self-report of its tools**: with the same flags, claude sometimes claims it has Write/Bash/etc. and sometimes correctly says it doesn't (verified — the actual capability cut holds either way; only the *narration* is unreliable). Gate orchestrator logic on the flags you passed, never on what the spawned agent says it can do.
 - ⚠️ **`--tools` names are not validated** — a typo (`WebFetc`) or unknown name is **silently dropped**, and the run still exits 0 with that tool simply absent (verified). So a Mode B run with a misspelled `WebFetch` quietly loses web access while looking successful. Double-check the tool names; don't infer from a clean exit that all requested tools loaded.
